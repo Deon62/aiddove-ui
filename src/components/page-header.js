@@ -63,11 +63,11 @@ export function renderPageHeader(state) {
 }
 
 /**
- * Attach wallet event listeners to the header.
+ * Attach Freighter wallet listeners (admin only).
  * @param {Object} state - App state (mutated on connect/disconnect)
  * @param {Function} onStateChange - Callback when state changes (e.g. re-render)
  */
-export function attachHeaderListeners(state, onStateChange) {
+export function attachAdminWalletListeners(state, onStateChange) {
   const connectBtn = document.getElementById('connect-btn');
   const statusEl = document.getElementById('wallet-status');
 
@@ -89,5 +89,46 @@ export function attachHeaderListeners(state, onStateChange) {
     } else {
       alert('Could not connect. User may have cancelled or Freighter is unavailable.');
     }
+  });
+}
+
+/**
+ * Attach Create Wallet listeners (beneficiary/vendor).
+ * Generates keypair, funds via Friendbot, shows address with copy.
+ * @param {Object} state - App state with beneficiaryAddress or vendorAddress
+ * @param {string} addressKey - Key in state for the address (e.g. 'beneficiaryAddress')
+ * @param {Function} onStateChange - Callback when state changes
+ */
+export function attachCreateWalletListeners(state, addressKey, onStateChange) {
+  const createBtn = document.getElementById('create-wallet-btn');
+  const copyBtn = document.getElementById('copy-address-btn');
+
+  createBtn?.addEventListener('click', async () => {
+    createBtn.disabled = true;
+    createBtn.textContent = 'Creating...';
+    try {
+      const { createAndFundWallet } = await import('../utils/create-wallet.js');
+      const { saveBeneficiaryAddress, saveVendorAddress } = await import('../utils/storage.js');
+      const { address } = await createAndFundWallet();
+      state[addressKey] = address;
+      if (addressKey === 'beneficiaryAddress') saveBeneficiaryAddress(address);
+      else if (addressKey === 'vendorAddress') saveVendorAddress(address);
+      onStateChange?.();
+    } catch (err) {
+      console.error(err);
+      alert(err.message || 'Failed to create wallet. Try again.');
+    } finally {
+      createBtn.disabled = false;
+      createBtn.textContent = 'Create Wallet';
+    }
+  });
+
+  copyBtn?.addEventListener('click', () => {
+    const address = state[addressKey];
+    if (!address) return;
+    navigator.clipboard.writeText(address).then(() => {
+      copyBtn.textContent = 'Copied';
+      setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1500);
+    });
   });
 }

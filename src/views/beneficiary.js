@@ -1,10 +1,15 @@
 /**
  * Beneficiary dashboard - Sticky sidebar, nav links, main content.
+ * Uses Create Wallet (Friendbot) instead of Freighter.
  */
 
-import { attachHeaderListeners } from '../components/page-header.js';
+import { attachCreateWalletListeners } from '../components/page-header.js';
+import { getBalance, getApprovedVendors, addRedemption } from '../utils/storage.js';
 
-const MOCK_VENDORS = ['GABC...VENDOR1', 'GDEF...VENDOR2', 'GHIJ...VENDOR3'];
+function shortenAddress(address) {
+  if (!address || address.length < 12) return address;
+  return `${address.slice(0, 6)}...${address.slice(-4)}`;
+}
 
 const BENEFICIARY_NAV = [
   { id: 'overview', label: 'Overview', comingSoon: false },
@@ -23,6 +28,8 @@ function renderComingSoon() {
 }
 
 function renderOverviewContent(state) {
+  const balance = state.beneficiaryAddress ? getBalance(state.beneficiaryAddress) : 0;
+  const approvedVendors = getApprovedVendors();
   return `
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
       <div class="panel-card-secondary space-y-6">
@@ -30,7 +37,7 @@ function renderOverviewContent(state) {
         <div>
           <label class="label-text">Your balance</label>
           <div id="balance-display" class="text-3xl font-semibold text-primary py-2">
-            ${state.mockBalance}
+            ${balance}
           </div>
           <p class="text-text/50 text-sm mt-1">Available vouchers to redeem</p>
         </div>
@@ -42,7 +49,7 @@ function renderOverviewContent(state) {
           <label class="label-text" for="vendor-select">Approved vendor</label>
           <select id="vendor-select" class="input-field">
             <option value="">Select vendor</option>
-            ${MOCK_VENDORS.map((v) => `<option value="${v}">${v}</option>`).join('')}
+            ${approvedVendors.map((v) => `<option value="${v}">${shortenAddress(v)}</option>`).join('')}
           </select>
         </div>
         <div>
@@ -98,13 +105,17 @@ export function renderBeneficiary(state, onStateChange) {
 
       <main class="flex-1 min-h-screen bg-background flex flex-col">
         <header class="sticky top-0 z-10 bg-background border-b border-primary/10 px-6 py-4 flex justify-end">
-          <div class="flex items-center gap-4">
-            <span id="wallet-status" class="text-sm text-text/80">
-              ${state.connectedAddress ? `Connected: ${state.connectedAddress.slice(0, 6)}...${state.connectedAddress.slice(-4)}` : 'Wallet not connected. Install Freighter to connect.'}
-            </span>
-            <button id="connect-btn" class="btn-outline">
-              ${state.connectedAddress ? 'Disconnect' : 'Connect Wallet'}
-            </button>
+          <div id="beneficiary-wallet-area" class="flex items-center gap-4">
+            ${state.beneficiaryAddress
+              ? `
+              <span class="text-sm text-text/80 font-mono">${shortenAddress(state.beneficiaryAddress)}</span>
+              <button id="copy-address-btn" class="btn-outline text-sm">Copy</button>
+              `
+              : `
+              <button id="create-wallet-btn" class="btn-outline">Create Wallet</button>
+              <span class="text-sm text-text/50">Funded with Friendbot (testnet)</span>
+              `
+            }
           </div>
         </header>
 
@@ -117,7 +128,7 @@ export function renderBeneficiary(state, onStateChange) {
     </div>
   `;
 
-  attachHeaderListeners(state, onStateChange);
+  attachCreateWalletListeners(state, 'beneficiaryAddress', onStateChange);
 
   BENEFICIARY_NAV.forEach((item) => {
     document.querySelector(`[data-beneficiary-nav="${item.id}"]`)?.addEventListener('click', () => {
@@ -130,19 +141,24 @@ export function renderBeneficiary(state, onStateChange) {
     document.getElementById('redeem-btn')?.addEventListener('click', () => {
       const vendor = document.getElementById('vendor-select')?.value;
       const amount = parseInt(document.getElementById('redeem-amount')?.value, 10);
+      if (!state.beneficiaryAddress) {
+        alert('Create a wallet first.');
+        return;
+      }
       if (!vendor || !amount || amount < 1) {
         alert('Please select a vendor and enter a valid amount.');
         return;
       }
-      if (amount > state.mockBalance) {
+      const balance = getBalance(state.beneficiaryAddress);
+      if (amount > balance) {
         alert('Insufficient balance.');
         return;
       }
-      state.mockBalance -= amount;
-      document.getElementById('balance-display').textContent = state.mockBalance;
+      addRedemption(state.beneficiaryAddress, vendor, amount);
+      document.getElementById('balance-display').textContent = getBalance(state.beneficiaryAddress);
       document.getElementById('redeem-amount').value = '';
-      console.log('Redeem (mock):', { vendor, amount });
-      alert(`Mock: Redeemed ${amount} vouchers at ${vendor}`);
+      onStateChange?.();
+      alert(`Redeemed ${amount} vouchers`);
     });
   }
 }

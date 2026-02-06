@@ -1,6 +1,7 @@
 /**
  * AidDive - Humanitarian aid voucher system on Stellar.
  * Connects via Freighter wallet. Role-based dashboards.
+ * State persisted to localStorage for beneficiary/vendor wallets and mints.
  */
 
 import './styles.css';
@@ -10,15 +11,17 @@ import { renderRoleSelect } from './views/role-select.js';
 import { renderAdmin } from './views/admin.js';
 import { renderBeneficiary } from './views/beneficiary.js';
 import { renderVendor } from './views/vendor.js';
+import { loadState } from './utils/storage.js';
 
 // =============================================================================
-// App State (shared across role pages)
+// App State (shared across role pages, persisted for beneficiary/vendor)
 // =============================================================================
 
+const persisted = loadState();
 const state = {
-  connectedAddress: null,
-  mockBalance: 42,
-  mockRedeemedToday: 127,
+  connectedAddress: null,   // Admin: Freighter (session only)
+  beneficiaryAddress: persisted.beneficiaryAddress,
+  vendorAddress: persisted.vendorAddress,
 };
 
 // =============================================================================

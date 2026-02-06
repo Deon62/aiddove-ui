@@ -1,8 +1,15 @@
 /**
  * Vendor dashboard - Sticky sidebar, nav links, main content.
+ * Uses Create Wallet (Friendbot) instead of Freighter.
  */
 
-import { attachHeaderListeners } from '../components/page-header.js';
+import { attachCreateWalletListeners } from '../components/page-header.js';
+import { getRedeemedToday } from '../utils/storage.js';
+
+function shortenAddress(address) {
+  if (!address || address.length < 12) return address;
+  return `${address.slice(0, 6)}...${address.slice(-4)}`;
+}
 
 const VENDOR_NAV = [
   { id: 'overview', label: 'Overview', comingSoon: false },
@@ -21,6 +28,7 @@ function renderComingSoon() {
 }
 
 function renderOverviewContent(state) {
+  const redeemedToday = state.vendorAddress ? getRedeemedToday(state.vendorAddress) : 0;
   return `
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
       <div class="panel-card space-y-6">
@@ -28,7 +36,7 @@ function renderOverviewContent(state) {
         <div>
           <label class="label-text">Total vouchers redeemed today</label>
           <div id="redeemed-display" class="text-3xl font-semibold text-primary py-2">
-            ${state.mockRedeemedToday}
+            ${redeemedToday}
           </div>
           <p class="text-text/50 text-sm mt-1">Vouchers redeemed at your location</p>
         </div>
@@ -80,13 +88,17 @@ export function renderVendor(state, onStateChange) {
 
       <main class="flex-1 min-h-screen bg-background flex flex-col">
         <header class="sticky top-0 z-10 bg-background border-b border-primary/10 px-6 py-4 flex justify-end">
-          <div class="flex items-center gap-4">
-            <span id="wallet-status" class="text-sm text-text/80">
-              ${state.connectedAddress ? `Connected: ${state.connectedAddress.slice(0, 6)}...${state.connectedAddress.slice(-4)}` : 'Wallet not connected. Install Freighter to connect.'}
-            </span>
-            <button id="connect-btn" class="btn-outline">
-              ${state.connectedAddress ? 'Disconnect' : 'Connect Wallet'}
-            </button>
+          <div id="vendor-wallet-area" class="flex items-center gap-4">
+            ${state.vendorAddress
+              ? `
+              <span class="text-sm text-text/80 font-mono">${shortenAddress(state.vendorAddress)}</span>
+              <button id="copy-address-btn" class="btn-outline text-sm">Copy</button>
+              `
+              : `
+              <button id="create-wallet-btn" class="btn-outline">Create Wallet</button>
+              <span class="text-sm text-text/50">Funded with Friendbot (testnet)</span>
+              `
+            }
           </div>
         </header>
 
@@ -99,7 +111,7 @@ export function renderVendor(state, onStateChange) {
     </div>
   `;
 
-  attachHeaderListeners(state, onStateChange);
+  attachCreateWalletListeners(state, 'vendorAddress', onStateChange);
 
   VENDOR_NAV.forEach((item) => {
     document.querySelector(`[data-vendor-nav="${item.id}"]`)?.addEventListener('click', () => {

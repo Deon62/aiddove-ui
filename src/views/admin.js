@@ -2,7 +2,8 @@
  * Admin dashboard - Sticky sidebar, nav links, main content.
  */
 
-import { attachHeaderListeners } from '../components/page-header.js';
+import { attachAdminWalletListeners } from '../components/page-header.js';
+import { addMint, addApprovedVendor } from '../utils/storage.js';
 
 const ADMIN_NAV = [
   { id: 'overview', label: 'Overview', comingSoon: false },
@@ -120,7 +121,7 @@ export function renderAdmin(state, onStateChange) {
     </div>
   `;
 
-  attachHeaderListeners(state, onStateChange);
+  attachAdminWalletListeners(state, onStateChange);
 
   ADMIN_NAV.forEach((item) => {
     document.querySelector(`[data-admin-nav="${item.id}"]`)?.addEventListener('click', () => {
@@ -137,8 +138,9 @@ export function renderAdmin(state, onStateChange) {
         alert('Please enter beneficiary address and amount.');
         return;
       }
-      console.log('Mint (mock):', { to: beneficiary, amount });
-      alert(`Mock: Minted ${amount} vouchers to ${beneficiary.slice(0, 8)}...`);
+      addMint(beneficiary, amount);
+      document.getElementById('mint-amount').value = '';
+      alert(`Minted ${amount} vouchers to ${beneficiary.slice(0, 8)}...`);
     });
 
     document.getElementById('approve-vendor-btn')?.addEventListener('click', () => {
@@ -147,8 +149,9 @@ export function renderAdmin(state, onStateChange) {
         alert('Please enter vendor address.');
         return;
       }
-      console.log('Approve vendor (mock):', { vendor });
-      alert(`Mock: Approved vendor ${vendor.slice(0, 8)}...`);
+      addApprovedVendor(vendor);
+      document.getElementById('vendor-address').value = '';
+      alert(`Approved vendor ${vendor.slice(0, 8)}...`);
     });
   }
 }
