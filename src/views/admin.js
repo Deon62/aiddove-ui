@@ -4,6 +4,7 @@
 
 import { attachAdminWalletListeners } from '../components/page-header.js';
 import { addMint, addApprovedVendor } from '../utils/storage.js';
+import { showToast } from '../utils/toast.js';
 
 const ADMIN_NAV = [
   { id: 'overview', label: 'Overview', comingSoon: false },
@@ -135,23 +136,23 @@ export function renderAdmin(state, onStateChange) {
       const beneficiary = document.getElementById('beneficiary-address')?.value?.trim();
       const amount = document.getElementById('mint-amount')?.value;
       if (!beneficiary || !amount) {
-        alert('Please enter beneficiary address and amount.');
+        showToast('Please enter beneficiary address and amount.', 'error');
         return;
       }
       addMint(beneficiary, amount);
       document.getElementById('mint-amount').value = '';
-      alert(`Minted ${amount} vouchers to ${beneficiary.slice(0, 8)}...`);
+      showToast(`Minted ${amount} vouchers successfully.`, 'success');
     });
 
     document.getElementById('approve-vendor-btn')?.addEventListener('click', () => {
       const vendor = document.getElementById('vendor-address')?.value?.trim();
       if (!vendor) {
-        alert('Please enter vendor address.');
+        showToast('Please enter vendor address.', 'error');
         return;
       }
       addApprovedVendor(vendor);
       document.getElementById('vendor-address').value = '';
-      alert(`Approved vendor ${vendor.slice(0, 8)}...`);
+      showToast('Vendor approved successfully.', 'success');
     });
   }
 }

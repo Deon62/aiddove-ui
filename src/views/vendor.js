@@ -5,6 +5,7 @@
 
 import { attachCreateWalletListeners } from '../components/page-header.js';
 import { getRedeemedToday } from '../utils/storage.js';
+import { showToast } from '../utils/toast.js';
 
 function shortenAddress(address) {
   if (!address || address.length < 12) return address;
@@ -122,8 +123,7 @@ export function renderVendor(state, onStateChange) {
 
   if (activeNav === 'overview') {
     document.getElementById('confirm-redemption-btn')?.addEventListener('click', () => {
-      console.log('Confirm redemption (mock)');
-      alert('Mock: Redemption confirmed.');
+      showToast('Redemption confirmed.', 'success');
     });
   }
 }

@@ -5,6 +5,7 @@
 
 import { isConnected, requestAccess } from '@stellar/freighter-api';
 import { navigateTo, ROUTES } from '../router.js';
+import { showToast } from '../utils/toast.js';
 
 function shortenAddress(address) {
   if (!address || address.length < 12) return address;
@@ -79,15 +80,16 @@ export function attachAdminWalletListeners(state, onStateChange) {
     }
     const installed = await checkFreighterInstalled();
     if (!installed) {
-      alert('Freighter wallet extension is not installed. Install it to connect.');
+      showToast('Freighter wallet extension is not installed. Install it to connect.', 'error');
       return;
     }
     const address = await connectWallet();
     if (address) {
       state.connectedAddress = address;
+      showToast('Wallet connected successfully.', 'success');
       onStateChange?.();
     } else {
-      alert('Could not connect. User may have cancelled or Freighter is unavailable.');
+      showToast('Could not connect. User may have cancelled or Freighter is unavailable.', 'error');
     }
   });
 }
@@ -113,10 +115,11 @@ export function attachCreateWalletListeners(state, addressKey, onStateChange) {
       state[addressKey] = address;
       if (addressKey === 'beneficiaryAddress') saveBeneficiaryAddress(address);
       else if (addressKey === 'vendorAddress') saveVendorAddress(address);
+      showToast('Wallet created and funded successfully.', 'success');
       onStateChange?.();
     } catch (err) {
       console.error(err);
-      alert(err.message || 'Failed to create wallet. Try again.');
+      showToast(err.message || 'Failed to create wallet. Try again.', 'error');
     } finally {
       createBtn.disabled = false;
       createBtn.textContent = 'Create Wallet';

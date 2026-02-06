@@ -5,6 +5,7 @@
 
 import { attachCreateWalletListeners } from '../components/page-header.js';
 import { getBalance, getApprovedVendors, addRedemption } from '../utils/storage.js';
+import { showToast } from '../utils/toast.js';
 
 function shortenAddress(address) {
   if (!address || address.length < 12) return address;
@@ -142,23 +143,23 @@ export function renderBeneficiary(state, onStateChange) {
       const vendor = document.getElementById('vendor-select')?.value;
       const amount = parseInt(document.getElementById('redeem-amount')?.value, 10);
       if (!state.beneficiaryAddress) {
-        alert('Create a wallet first.');
+        showToast('Create a wallet first.', 'error');
         return;
       }
       if (!vendor || !amount || amount < 1) {
-        alert('Please select a vendor and enter a valid amount.');
+        showToast('Please select a vendor and enter a valid amount.', 'error');
         return;
       }
       const balance = getBalance(state.beneficiaryAddress);
       if (amount > balance) {
-        alert('Insufficient balance.');
+        showToast('Insufficient balance.', 'error');
         return;
       }
       addRedemption(state.beneficiaryAddress, vendor, amount);
       document.getElementById('balance-display').textContent = getBalance(state.beneficiaryAddress);
       document.getElementById('redeem-amount').value = '';
       onStateChange?.();
-      alert(`Redeemed ${amount} vouchers`);
+      showToast(`Redeemed ${amount} vouchers successfully.`, 'success');
     });
   }
 }
