@@ -1,0 +1,56 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom base styles for the design system */
+@layer base {
+  body {
+    @apply bg-background text-text antialiased;
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+  }
+}
+
+/* Card panel styling - bordered, not filled */
+@layer components {
+  .panel-card {
+    @apply rounded-xl border-2 border-primary bg-background p-6;
+    @apply transition-colors duration-150;
+  }
+
+  .panel-card-secondary {
+    @apply rounded-xl border-2 border-secondary bg-background p-6;
+    @apply transition-colors duration-150;
+  }
+
+  .btn-outline {
+    @apply rounded-lg border-2 border-primary px-4 py-2 text-primary;
+    @apply hover:bg-primary/5 focus:outline-none focus:ring-2 focus:ring-primary/30;
+    @apply transition-colors duration-150;
+  }
+
+  .btn-outline-secondary {
+    @apply rounded-lg border-2 border-secondary px-4 py-2 text-primary;
+    @apply hover:bg-secondary/10 focus:outline-none focus:ring-2 focus:ring-secondary/30;
+    @apply transition-colors duration-150;
+  }
+
+  .input-field {
+    @apply w-full rounded-lg border-2 border-primary/30 bg-background px-4 py-2 text-text;
+    @apply focus:border-primary focus:outline-none;
+    @apply placeholder:text-text/50;
+  }
+
+  .label-text {
+    @apply mb-1 block text-sm font-medium text-text;
+  }
+
+  .role-card {
+    @apply rounded-xl border-2 border-primary bg-background p-6;
+    @apply hover:bg-primary/5 transition-colors duration-150;
+    @apply focus:outline-none focus:ring-2 focus:ring-primary/30;
+  }
+
+  .sidebar-panel {
+    @apply bg-[#F1F5F9];
+  }
+}
